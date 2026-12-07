@@ -1,9 +1,6 @@
-cat > .gitignore << 'EOF'
 data/raw/
 data/clean/*.gz
 logs/
 *.log
 *.key
 id_rsa*
-EOF
-
