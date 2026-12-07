@@ -21,7 +21,3 @@ Mini Project Linux: pipeline data otomatis dari ingestion sampai deployment.
 - SysAdmin: Hilmi
 - DevOps: Nawfal
 EOF
-
-git add README.md
-git commit -m "Update README: deskripsi proyek dan aturan branching"
-git push
