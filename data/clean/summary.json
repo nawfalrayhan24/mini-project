@@ -1,11 +1,11 @@
 {
-  "last_updated": "2026-12-11 13:50:04 WIB",
+  "last_updated": "2026-12-11 14:00:04 WIB",
   "jumlah_data_cuaca": 168,
-  "rata_rata_suhu": 27.96,
-  "min_suhu": 25.1,
-  "max_suhu": 34.0,
-  "rata_rata_kelembaban": 84.3,
-  "rata_rata_angin": 4.64,
+  "rata_rata_suhu": 27.87,
+  "min_suhu": 24.9,
+  "max_suhu": 33.2,
+  "rata_rata_kelembaban": 84.8,
+  "rata_rata_angin": 4.55,
   "total_hits": 86,
   "http_200": 63
 }
