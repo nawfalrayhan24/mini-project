@@ -10,3 +10,4 @@ logs/
 id_rsa*
 __pycache__/
 *.pyc
+data/clean/
