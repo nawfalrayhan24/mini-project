@@ -1,0 +1,25 @@
+#!/bin/bash
+echo "[GIT HOOK pre-commit] Memvalidasi sintaks skrip Bash & Python..."
+ERROR_COUNT=0
+
+for file in $(git diff --cached --name-only --diff-filter=ACM | grep '\.sh$'); do
+    if ! bash -n "$file"; then
+        echo "[GAGAL] Kesalahan sintaks Bash pada: $file"
+        ERROR_COUNT=$((ERROR_COUNT + 1))
+    fi
+done
+
+for file in $(git diff --cached --name-only --diff-filter=ACM | grep '\.py$'); do
+    if ! python3 -m py_compile "$file"; then
+        echo "[GAGAL] Kesalahan sintaks Python pada: $file"
+        ERROR_COUNT=$((ERROR_COUNT + 1))
+    fi
+done
+
+if [ $ERROR_COUNT -gt 0 ]; then
+    echo "[DITOLAK] Commit dibatalkan karena ditemukan $ERROR_COUNT kesalahan sintaks."
+    exit 1
+fi
+
+echo "[OK] Validasi pre-commit lolos!"
+exit 0

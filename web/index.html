@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WSOJ — Self-Hosted Data Portal</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="frame-shell">
+        <!-- Left-Docked Plum Navigation Rail (Matches Reference) -->
+        <aside class="dock-rail" aria-label="Navigasi Utama">
+            <a href="#overview" class="rail-item active" data-section="overview">
+                <svg class="rail-svg" viewBox="0 0 24 24" fill="none">
+                    <path d="M6 4h12v4a6 6 0 0 1-12 0V4Z" fill="#F6C84C"/>
+                    <path d="M6 6H4a2 2 0 0 0 2 4M18 6h2a2 2 0 0 1-2 4" stroke="#F6C84C" stroke-width="1.8" stroke-linecap="round"/>
+                    <path d="M12 14v4M8.5 20h7" stroke="#F6C84C" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                <span>Home</span>
+            </a>
+            <a href="#explorer" class="rail-item" data-section="explorer">
+                <svg class="rail-svg" viewBox="0 0 24 24" fill="none">
+                    <path d="M13.2 2.5 5.5 13h5.3l-1 8.5L18.5 11h-5.3V2.5Z" fill="#F6C84C"/>
+                </svg>
+                <span>Data</span>
+            </a>
+            <a href="#workflow" class="rail-item" data-section="workflow">
+                <svg class="rail-svg" viewBox="0 0 24 24" fill="none">
+                    <circle cx="9.5" cy="9.5" r="4.5" stroke="#F6C84C" stroke-width="2.2"/>
+                    <path d="M13 13l7 7M16.5 16.5l2-2M18.5 18.5l2-2" stroke="#F6C84C" stroke-width="2.2" stroke-linecap="round"/>
+                </svg>
+                <span>Alur</span>
+            </a>
+        </aside>
+
+        <!-- Main App Canvas -->
+        <div class="app-canvas">
+            <!-- Top Bar (Exact Reference Proportions) -->
+            <header class="topbar">
+                <a href="#overview" class="brand-lockup" aria-label="WSOJ Data Portal">
+                    <svg class="brand-glyph" viewBox="0 0 28 28" fill="none">
+                        <circle cx="14" cy="15" r="9" stroke="#FFFFFF" stroke-width="3.4"/>
+                        <path d="M14 4v7" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/>
+                    </svg>
+                    <span class="brand-word">WSOJ</span>
+                </a>
+
+                <label class="search-field" aria-label="Pencarian cepat data cuaca dan log">
+                    <svg class="search-svg" viewBox="0 0 20 20" fill="none">
+                        <circle cx="9" cy="9" r="6" stroke="#767A92" stroke-width="1.7"/>
+                        <path d="M13.8 13.8 17.5 17.5" stroke="#767A92" stroke-width="1.7" stroke-linecap="round"/>
+                    </svg>
+                    <input type="text" id="globalSearchInput" placeholder="Search cuaca, jam, IP, atau endpoint Apache..." autocomplete="off">
+                </label>
+
+                <div class="top-tools">
+                    <button id="refreshBtn" class="tool-square" title="Muat Ulang Data Pipeline" onclick="loadAllData()">
+                        <svg viewBox="0 0 20 20" fill="none">
+                            <path d="M16.2 10a6.2 6.2 0 1 1-1.6-4.2" stroke="#D1D5E8" stroke-width="1.7" stroke-linecap="round"/>
+                            <path d="M16.5 3.8v3.1h-3.1" stroke="#D1D5E8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </button>
+                    <a href="#explorer" class="tool-square has-dot" title="Status Pipeline &amp; Log Terbaru">
+                        <svg viewBox="0 0 20 20" fill="none">
+                            <path d="M10 3.2a4.6 4.6 0 0 1 4.6 4.6v2.6l1.3 2.1H4.1l1.3-2.1V7.8A4.6 4.6 0 0 1 10 3.2Z" stroke="#D1D5E8" stroke-width="1.6" stroke-linejoin="round"/>
+                            <path d="M8.4 15.2a1.7 1.7 0 0 0 3.2 0" stroke="#D1D5E8" stroke-width="1.6" stroke-linecap="round"/>
+                        </svg>
+                    </a>
+                </div>
+            </header>
+
+            <!-- ABOVE-THE-FOLD BENTO DASHBOARD (Exact 2-Column Reference Grid) -->
+            <section id="overview" class="bento-main">
+                <!-- LEFT COLUMN (~67%) -->
+                <div class="col-left">
+                    <!-- Row 1: 4 Overlapping 3D-Art Metric Cards + Slim Chevron Tile -->
+                    <div class="stat-strip">
+                        <!-- Card 1: Suhu Rata-rata -->
+                        <article class="stat-card" onclick="scrollToExplorer('weather')">
+                            <div class="float-art">
+                                <svg viewBox="0 0 68 54" fill="none">
+                                    <defs>
+                                        <linearGradient id="gSun" x1="16" y1="6" x2="54" y2="44" gradientUnits="userSpaceOnUse">
+                                            <stop stop-color="#FF7BC2"/><stop offset="1" stop-color="#8B3DFF"/>
+                                        </linearGradient>
+                                        <linearGradient id="gCloud" x1="14" y1="22" x2="58" y2="48" gradientUnits="userSpaceOnUse">
+                                            <stop stop-color="#C084FC"/><stop offset="1" stop-color="#5B21B6"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <circle cx="42" cy="19" r="13" fill="url(#gSun)"/>
+                                    <circle cx="42" cy="19" r="9" fill="#FF9AD5" fill-opacity="0.35"/>
+                                    <path d="M18 44h28a10 10 0 0 0 1.4-19.9A13 13 0 0 0 22.3 21 9.5 9.5 0 0 0 18 44Z" fill="url(#gCloud)"/>
+                                    <circle cx="26" cy="34" r="3" fill="#38BDF8"/>
+                                    <circle cx="35" cy="34" r="2.2" fill="#F472B6"/>
+                                    <circle cx="43" cy="34" r="2.2" fill="#FDE047"/>
+                                </svg>
+                            </div>
+                            <h3 class="stat-name">Suhu Surabaya</h3>
+                            <p class="stat-meta" id="tempRangeMeta">Min -- / Max --</p>
+                            <div class="stat-badge">
+                                <svg class="star-svg" viewBox="0 0 14 14"><path d="M7 1l1.8 3.7 4 .6-2.9 2.8.7 4L7 10.2 3.4 12.1l.7-4L1.2 5.3l4-.6L7 1Z" fill="#F6C84C"/></svg>
+                                <span id="avgTemp">-- &deg;C</span>
+                            </div>
+                        </article>
+
+                        <!-- Card 2: Kelembaban -->
+                        <article class="stat-card" onclick="scrollToExplorer('weather')">
+                            <div class="float-art">
+                                <svg viewBox="0 0 68 54" fill="none">
+                                    <defs>
+                                        <linearGradient id="gDrop" x1="18" y1="6" x2="50" y2="48" gradientUnits="userSpaceOnUse">
+                                            <stop stop-color="#FF5FA2"/><stop offset="0.55" stop-color="#D946EF"/><stop offset="1" stop-color="#6D28D9"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <path d="M34 6C34 6 15 24.5 15 35a19 19 0 0 0 38 0C53 24.5 34 6 34 6Z" fill="url(#gDrop)"/>
+                                    <path d="M25 34c0 5 4 9 9 9" stroke="#FDE047" stroke-width="3.2" stroke-linecap="round"/>
+                                    <circle cx="41" cy="27" r="3.5" fill="#FFE4F1" fill-opacity="0.55"/>
+                                    <circle cx="28" cy="24" r="2.2" fill="#FBBF24"/>
+                                </svg>
+                            </div>
+                            <h3 class="stat-name">Kelembaban</h3>
+                            <p class="stat-meta" id="avgWindSub">Angin -- km/h</p>
+                            <div class="stat-badge">
+                                <svg class="star-svg" viewBox="0 0 14 14"><path d="M7 1l1.8 3.7 4 .6-2.9 2.8.7 4L7 10.2 3.4 12.1l.7-4L1.2 5.3l4-.6L7 1Z" fill="#F6C84C"/></svg>
+                                <span id="avgHumidity">-- %</span>
+                            </div>
+                        </article>
+
+                        <!-- Card 3: Total Hits Apache -->
+                        <article class="stat-card" onclick="scrollToExplorer('log')">
+                            <div class="float-art">
+                                <svg viewBox="0 0 68 54" fill="none">
+                                    <defs>
+                                        <linearGradient id="gSrv" x1="16" y1="8" x2="52" y2="48" gradientUnits="userSpaceOnUse">
+                                            <stop stop-color="#FDE047"/><stop offset="1" stop-color="#F59E0B"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <rect x="14" y="10" width="40" height="14" rx="5" fill="url(#gSrv)"/>
+                                    <rect x="14" y="28" width="40" height="16" rx="5" fill="#4C2B7A"/>
+                                    <circle cx="22" cy="17" r="2.5" fill="#1F1533"/>
+                                    <rect x="29" y="15.5" width="17" height="3" rx="1.5" fill="#1F1533" fill-opacity="0.45"/>
+                                    <circle cx="22" cy="36" r="2.5" fill="#34D399"/>
+                                    <rect x="29" y="34.5" width="17" height="3" rx="1.5" fill="#C4B5FD" fill-opacity="0.5"/>
+                                </svg>
+                            </div>
+                            <h3 class="stat-name">Apache Hits</h3>
+                            <p class="stat-meta" id="weatherRecordsSub">-- Baris Cuaca</p>
+                            <div class="stat-badge">
+                                <svg class="star-svg" viewBox="0 0 14 14"><path d="M7 1l1.8 3.7 4 .6-2.9 2.8.7 4L7 10.2 3.4 12.1l.7-4L1.2 5.3l4-.6L7 1Z" fill="#F6C84C"/></svg>
+                                <span id="totalHits">--</span>
+                            </div>
+                        </article>
+
+                        <!-- Card 4: HTTP 200 OK -->
+                        <article class="stat-card" onclick="scrollToExplorer('log')">
+                            <div class="float-art">
+                                <svg viewBox="0 0 68 54" fill="none">
+                                    <defs>
+                                        <linearGradient id="gOk" x1="18" y1="6" x2="50" y2="48" gradientUnits="userSpaceOnUse">
+                                            <stop stop-color="#FFE4EC"/><stop offset="1" stop-color="#F9A8D4"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <rect x="20" y="7" width="32" height="38" rx="7" fill="#E11D84" fill-opacity="0.45" transform="rotate(6 36 26)"/>
+                                    <rect x="16" y="7" width="32" height="38" rx="7" fill="url(#gOk)"/>
+                                    <path d="M26 26.5 30.5 31 40 20.5" stroke="#2A1230" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </div>
+                            <h3 class="stat-name">HTTP 200 OK</h3>
+                            <p class="stat-meta" id="successMiniMeta">Rasio --%</p>
+                            <div class="stat-badge">
+                                <svg class="star-svg" viewBox="0 0 14 14"><path d="M7 1l1.8 3.7 4 .6-2.9 2.8.7 4L7 10.2 3.4 12.1l.7-4L1.2 5.3l4-.6L7 1Z" fill="#F6C84C"/></svg>
+                                <span id="http200">--</span>
+                            </div>
+                        </article>
+
+                        <!-- Slim Right Chevron Control (Exact Reference Detail) -->
+                        <button class="strip-next" title="Buka Eksplorasi Data Lengkap" onclick="scrollToExplorer('weather')">
+                            <svg viewBox="0 0 16 16" fill="none">
+                                <path d="M6 3.5 10.5 8 6 12.5" stroke="#B8BCD4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <!-- Row 2: Featured Hero Banner (Exact Reference "Week's Game" Composition) -->
+                    <article class="hero-card">
+                        <!-- Custom Atmospheric Vector Scene + Live 24h Curve Backdrop -->
+                        <svg class="hero-backdrop" viewBox="0 0 760 220" preserveAspectRatio="none" aria-hidden="true">
+                            <defs>
+                                <linearGradient id="heroBg" x1="0" y1="0" x2="760" y2="220" gradientUnits="userSpaceOnUse">
+                                    <stop stop-color="#1E173B"/>
+                                    <stop offset="0.48" stop-color="#2D1B4E"/>
+                                    <stop offset="1" stop-color="#14294A"/>
+                                </linearGradient>
+                                <radialGradient id="heroGlowA" cx="0.28" cy="0.35" r="0.55">
+                                    <stop stop-color="#EC4899" stop-opacity="0.34"/>
+                                    <stop offset="1" stop-color="#EC4899" stop-opacity="0"/>
+                                </radialGradient>
+                                <radialGradient id="heroGlowB" cx="0.82" cy="0.25" r="0.5">
+                                    <stop stop-color="#38BDF8" stop-opacity="0.28"/>
+                                    <stop offset="1" stop-color="#38BDF8" stop-opacity="0"/>
+                                </radialGradient>
+                                <linearGradient id="waveFill" x1="0" y1="90" x2="0" y2="220" gradientUnits="userSpaceOnUse">
+                                    <stop stop-color="#F43F8E" stop-opacity="0.38"/>
+                                    <stop offset="1" stop-color="#1E173B" stop-opacity="0.02"/>
+                                </linearGradient>
+                                <linearGradient id="waveStroke" x1="0" y1="0" x2="760" y2="0" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0" stop-color="#FF4DA6" stop-opacity="0.15"/>
+                                    <stop offset="0.38" stop-color="#FF4DA6" stop-opacity="0.85"/>
+                                    <stop offset="1" stop-color="#38BDF8" stop-opacity="0.95"/>
+                                </linearGradient>
+                            </defs>
+                            <rect width="760" height="220" fill="url(#heroBg)"/>
+                            <rect width="760" height="220" fill="url(#heroGlowA)"/>
+                            <rect width="760" height="220" fill="url(#heroGlowB)"/>
+                            <!-- Subtle telemetry grid lines -->
+                            <g stroke="#FFFFFF" stroke-opacity="0.05" stroke-width="1">
+                                <line x1="0" y1="55" x2="760" y2="55"/>
+                                <line x1="0" y1="110" x2="760" y2="110"/>
+                                <line x1="0" y1="165" x2="760" y2="165"/>
+                                <line x1="190" y1="0" x2="190" y2="220"/>
+                                <line x1="380" y1="0" x2="380" y2="220"/>
+                                <line x1="570" y1="0" x2="570" y2="220"/>
+                            </g>
+                            <!-- Live SVG Sparkline Area populated by app.js -->
+                            <path id="heroAreaPath" d="M0 198 Q190 175 380 155 T760 120 L760 220 L0 220 Z" fill="url(#waveFill)"/>
+                            <path id="heroLinePath" d="M0 198 Q190 175 380 155 T760 120" stroke="url(#waveStroke)" stroke-width="2.4" fill="none"/>
+                        </svg>
+
+                        <div class="hero-content">
+                            <div class="hero-text">
+                                <h1 class="hero-title">Data <span class="title-magenta">Portal</span></h1>
+                                <p class="hero-sub">
+                                    Automated Debian 13 pipeline streaming Open-Meteo Surabaya weather telemetry and Apache2 access logs with Cron &amp; Git Hooks.
+                                </p>
+                                <div class="hero-links">
+                                    <a href="data/weather_clean.csv" download>weather_clean.csv</a>
+                                    <span>&middot;</span>
+                                    <a href="data/access_clean.csv" download>access_clean.csv</a>
+                                    <span>&middot;</span>
+                                    <a href="data/summary.json" download>summary.json</a>
+                                </div>
+                            </div>
+
+                            <button class="hero-play" title="Eksplorasi Grafik &amp; Data Interaktif" onclick="scrollToExplorer('weather')">
+                                <svg viewBox="0 0 24 24" fill="none">
+                                    <path d="M9 6.8 18.2 12 9 17.2V6.8Z" fill="#2A2E4D"/>
+                                </svg>
+                            </button>
+
+                            <div class="hero-meta-right">
+                                <span class="hero-ver" id="versionBadge">Mini Project WSOJ &bull; v1.0</span>
+                                <span class="hero-peak" id="heroPeakTag">Peak: -- &deg;C</span>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Row 3: Two Ambient Gradient Insight Cards (Exact Reference Split) -->
+                    <div class="dual-cards">
+                        <!-- Left Magenta Ambient Card: Weather Statistical Insight -->
+                        <article class="ambient-card ambient-plum">
+                            <div class="ambient-body">
+                                <h2 class="ambient-title" id="weatherHeadline">Suhu Maksimum -- &deg;C</h2>
+                                <p class="ambient-detail" id="weatherInsightSub">Jam terpanas -- &middot; Fluktuasi -- &deg;C</p>
+                                <button class="pill-btn btn-pink" onclick="quickFilterHotWeather()">Filter Panas</button>
+                            </div>
+                            <!-- Custom 3D-Shaded Thermal Orb SVG (Matches Reference Mushroom Placement) -->
+                            <svg class="ambient-art" viewBox="0 0 110 100" fill="none" aria-hidden="true">
+                                <defs>
+                                    <radialGradient id="orbPink" cx="0.35" cy="0.3" r="0.7">
+                                        <stop stop-color="#FF9AD5"/><stop offset="0.55" stop-color="#EC4899"/><stop offset="1" stop-color="#6B1D5C"/>
+                                    </radialGradient>
+                                    <linearGradient id="orbBase" x1="35" y1="62" x2="72" y2="95" gradientUnits="userSpaceOnUse">
+                                        <stop stop-color="#F1F5F9"/><stop offset="1" stop-color="#94A3B8"/>
+                                    </linearGradient>
+                                </defs>
+                                <ellipse cx="58" cy="88" rx="28" ry="8" fill="#090A12" fill-opacity="0.45"/>
+                                <path d="M44 62h26l-4 25c-6 4-13 4-18 0l-4-25Z" fill="url(#orbBase)"/>
+                                <path d="M22 54c0-20 16-36 36-36s36 16 36 36c0 9-12 16-36 16S22 63 22 54Z" fill="url(#orbPink)"/>
+                                <circle cx="43" cy="36" r="5" fill="#FDE047" fill-opacity="0.75"/>
+                                <circle cx="67" cy="43" r="7" fill="#FBCFE8" fill-opacity="0.45"/>
+                                <circle cx="55" cy="54" r="3.5" fill="#38BDF8" fill-opacity="0.7"/>
+                            </svg>
+                        </article>
+
+                        <!-- Right Teal Ambient Card: Apache Log Statistical Insight -->
+                        <article class="ambient-card ambient-teal">
+                            <div class="ambient-body">
+                                <h2 class="ambient-title" id="logHeadline">Top Endpoint /</h2>
+                                <p class="ambient-detail" id="logInsightSub">IP Unik: -- &middot; Error: -- req</p>
+                                <button class="pill-btn btn-mint" onclick="quickFilterErrorLogs()">Cek Log Error</button>
+                            </div>
+                            <!-- Custom 3D-Shaded Server Node Vessel SVG (Matches Reference Cauldron Placement) -->
+                            <svg class="ambient-art" viewBox="0 0 110 100" fill="none" aria-hidden="true">
+                                <defs>
+                                    <radialGradient id="potBody" cx="0.35" cy="0.35" r="0.7">
+                                        <stop stop-color="#7C5CFC"/><stop offset="0.6" stop-color="#3B256B"/><stop offset="1" stop-color="#191130"/>
+                                    </radialGradient>
+                                    <linearGradient id="mistMint" x1="55" y1="8" x2="55" y2="54" gradientUnits="userSpaceOnUse">
+                                        <stop stop-color="#A7F3D0" stop-opacity="0.9"/><stop offset="1" stop-color="#2DD4BF" stop-opacity="0.1"/>
+                                    </linearGradient>
+                                </defs>
+                                <path d="M46 46c-4-12 10-16 8-26 9 6 15 12 11 26H46Z" fill="url(#mistMint)"/>
+                                <circle cx="52" cy="18" r="3.2" fill="#99F6E4"/>
+                                <circle cx="66" cy="24" r="2.2" fill="#5EEAD4"/>
+                                <ellipse cx="58" cy="90" rx="26" ry="7" fill="#090A12" fill-opacity="0.45"/>
+                                <ellipse cx="58" cy="68" rx="28" ry="22" fill="url(#potBody)"/>
+                                <ellipse cx="58" cy="51" rx="20" ry="6" fill="#34D399"/>
+                                <ellipse cx="58" cy="51" rx="14" ry="3.5" fill="#A7F3D0"/>
+                                <circle cx="48" cy="68" r="4.5" fill="#67E8F9" fill-opacity="0.6"/>
+                                <circle cx="67" cy="73" r="3" fill="#F472B6" fill-opacity="0.7"/>
+                            </svg>
+                        </article>
+                    </div>
+
+                    <!-- Row 4: 3 Team Member Cards + 1 Separate Debian 13 Architecture Bar -->
+                    <div class="team-mini-row">
+                        <div class="online-pill">
+                            <div class="online-left">
+                                <span class="mini-av av-de">SL</span>
+                                <div class="min-w-0">
+                                    <span class="online-name">Sifa Luvena T. Palupi</span>
+                                    <span class="online-role">3326600019 &middot; Data Engineer</span>
+                                </div>
+                            </div>
+                            <span class="status-live"><i></i></span>
+                        </div>
+                        <div class="online-pill">
+                            <div class="online-left">
+                                <span class="mini-av av-sys">MH</span>
+                                <div class="min-w-0">
+                                    <span class="online-name">Muhammad Hilmi Mu&#39;afa</span>
+                                    <span class="online-role">3326600014 &middot; SysAdmin</span>
+                                </div>
+                            </div>
+                            <span class="status-live"><i></i></span>
+                        </div>
+                        <div class="online-pill">
+                            <div class="online-left">
+                                <span class="mini-av av-ops">NR</span>
+                                <div class="min-w-0">
+                                    <span class="online-name">Nawfal Rayhan Subagyo</span>
+                                    <span class="online-role">3326600017 &middot; DevOps</span>
+                                </div>
+                            </div>
+                            <span class="status-live"><i></i></span>
+                        </div>
+                    </div>
+
+                    <div class="arch-bar">
+                        <div class="arch-brand">
+                            <span class="mini-av av-srv">D13</span>
+                            <div>
+                                <span class="online-name">Arsitektur Server &mdash; Debian 13 (VirtualBox)</span>
+                                <span class="online-role" id="serviceSubMeta">Unified VM Environment &middot; ~/mini-project</span>
+                            </div>
+                        </div>
+                        <div class="arch-chips">
+                            <span class="arch-chip">Apache2</span>
+                            <span class="arch-chip">Cron</span>
+                            <span class="arch-chip">SHA-256 Backup</span>
+                            <span class="arch-chip">Git Hooks</span>
+                            <span class="status-live"><i></i>Active</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RIGHT COLUMN (~33% — Exact 3 Stacked Reference Panels) -->
+                <div class="col-right">
+                    <!-- Panel 1: 4 Pipeline Module Selector Tiles -->
+                    <article class="surface-panel tiles-panel">
+                        <button class="sq-tile active" title="Open-Meteo API Ingestion" onclick="scrollToExplorer('weather')">
+                            <svg viewBox="0 0 24 24" fill="none">
+                                <circle cx="12" cy="12" r="7.5" stroke="#E879F9" stroke-width="1.7"/>
+                                <ellipse cx="12" cy="12" rx="3.4" ry="7.5" stroke="#E879F9" stroke-width="1.5"/>
+                                <line x1="4.8" y1="12" x2="19.2" y2="12" stroke="#E879F9" stroke-width="1.5"/>
+                            </svg>
+                        </button>
+                        <button class="sq-tile" title="Apache2 Access Log" onclick="scrollToExplorer('log')">
+                            <svg viewBox="0 0 24 24" fill="none">
+                                <rect x="4" y="6" width="16" height="12" rx="2.5" stroke="#93C5FD" stroke-width="1.7"/>
+                                <path d="M8 10.5l2 1.8-2 1.8M12 14h4" stroke="#93C5FD" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </button>
+                        <button class="sq-tile" title="Cron &amp; Backup SHA-256" onclick="scrollToSection('workflow')">
+                            <svg viewBox="0 0 24 24" fill="none">
+                                <circle cx="12" cy="12.5" r="7" stroke="#A7F3D0" stroke-width="1.7"/>
+                                <path d="M12 9v3.8l2.5 1.5M9.5 3.5h5" stroke="#A7F3D0" stroke-width="1.7" stroke-linecap="round"/>
+                            </svg>
+                        </button>
+                        <button class="sq-tile" title="Git Hooks Auto-Deploy" onclick="scrollToSection('workflow')">
+                            <svg viewBox="0 0 24 24" fill="none">
+                                <circle cx="7.5" cy="7" r="2.2" stroke="#C4B5FD" stroke-width="1.7"/>
+                                <circle cx="16.5" cy="7" r="2.2" stroke="#C4B5FD" stroke-width="1.7"/>
+                                <circle cx="12" cy="17.5" r="2.2" stroke="#C4B5FD" stroke-width="1.7"/>
+                                <path d="M7.5 9.2v2.3c0 2 4.5 2 4.5 3.8M16.5 9.2v2.3c0 2-4.5 2-4.5 3.8" stroke="#C4B5FD" stroke-width="1.7"/>
+                            </svg>
+                        </button>
+                    </article>
+
+                    <!-- Panel 2: Group Profile Card (Exact Reference "Mahdi Milani" Layout) -->
+                    <article class="surface-panel profile-panel">
+                        <div class="profile-header">
+                            <div class="hex-stat" title="5 Tahap Integrasi Modul">
+                                <svg viewBox="0 0 18 18" fill="none"><path d="M5 3h8v3a4 4 0 0 1-8 0V3Z" fill="#F6C84C"/><path d="M9 10v3.5M6.5 15h5" stroke="#F6C84C" stroke-width="1.5" stroke-linecap="round"/></svg>
+                                <span>5</span>
+                            </div>
+                            <div class="profile-avatar">
+                                <span>SDT</span>
+                            </div>
+                            <div class="hex-stat" title="3 Peran Mahasiswa">
+                                <svg viewBox="0 0 18 18" fill="none"><path d="M10 2.5 4.8 9.8h4l-.8 5.7 5.2-7.3h-4L10 2.5Z" fill="#F6C84C"/></svg>
+                                <span>3</span>
+                            </div>
+                        </div>
+
+                        <h2 class="profile-title">1 D4 SDT A &mdash; PENS</h2>
+                        <p class="profile-caption">Workshop Sistem Operasi &amp; Jaringan</p>
+
+                        <div class="profile-divider"></div>
+
+                        <div class="profile-meta">
+                            <div>
+                                <span class="meta-label">Environment:</span>
+                                <span class="meta-val">Debian 13 &middot; Apache2</span>
+                            </div>
+                            <div class="meta-right">
+                                <span class="meta-label">Last Sync:</span>
+                                <span class="meta-val" id="lastUpdated">--:-- WIB</span>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Panel 3: Glowing SVG Donut Chart (Exact Reference "87% Rising" Card) -->
+                    <article class="surface-panel donut-panel">
+                        <div class="donut-wrap">
+                            <svg class="donut-svg" viewBox="0 0 140 140">
+                                <defs>
+                                    <linearGradient id="ringGrad" x1="15" y1="15" x2="125" y2="125" gradientUnits="userSpaceOnUse">
+                                        <stop stop-color="#F43F8E"/>
+                                        <stop offset="0.52" stop-color="#8B5CF6"/>
+                                        <stop offset="1" stop-color="#38BDF8"/>
+                                    </linearGradient>
+                                </defs>
+                                <circle cx="70" cy="70" r="54" fill="none" stroke="#22243A" stroke-width="8.5"/>
+                                <circle id="donutArc" cx="70" cy="70" r="54" fill="none" stroke="url(#ringGrad)" stroke-width="8.5" stroke-linecap="round"
+                                        stroke-dasharray="339.292" stroke-dashoffset="339.292" transform="rotate(-90 70 70)"/>
+                            </svg>
+                            <div class="donut-center">
+                                <span class="donut-num" id="donutPct">--%</span>
+                                <span class="donut-sub" id="donutLabel">HTTP 200</span>
+                            </div>
+                        </div>
+                        <div class="donut-legend">
+                            <span><i class="lg-dot d-pink"></i>2xx (<b id="leg2xx">0</b>)</span>
+                            <span><i class="lg-dot d-cyan"></i>3xx (<b id="leg3xx">0</b>)</span>
+                            <span><i class="lg-dot d-violet"></i>4xx/5xx (<b id="legErr">0</b>)</span>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <!-- INTERACTIVE DATA EXPLORER (Clean Tabbed + Filterable + Paginated Tables) -->
+            <section id="explorer" class="surface-panel explorer-panel">
+                <div class="explorer-top">
+                    <div class="tab-switcher" role="tablist">
+                        <button class="tab-btn active" id="tabWeather" role="tab" onclick="switchTab('weather')">
+                            Data Cuaca API <span class="tab-count" id="countWeather">0</span>
+                        </button>
+                        <button class="tab-btn" id="tabLog" role="tab" onclick="switchTab('log')">
+                            Log Server Apache <span class="tab-count" id="countLog">0</span>
+                        </button>
+                    </div>
+                    <span class="explorer-hint" id="humidityStatusBadge">Kondisi Udara: --</span>
+                </div>
+
+                <!-- PANEL A: WEATHER EXPLORER -->
+                <div id="paneWeather" class="tab-pane active">
+                    <div class="filter-bar">
+                        <input type="text" id="weatherSearch" class="ctrl-field" placeholder="Cari tanggal / jam / suhu...">
+                        <select id="weatherFilter" class="ctrl-select">
+                            <option value="all">Semua Suhu</option>
+                            <option value="hot">Panas (&ge; 31&deg;C)</option>
+                            <option value="warm">Hangat (27 &ndash; 30.9&deg;C)</option>
+                            <option value="cool">Sejuk (&lt; 27&deg;C)</option>
+                        </select>
+                        <select id="weatherSort" class="ctrl-select">
+                            <option value="time_asc">Waktu Terawal</option>
+                            <option value="time_desc">Waktu Terbaru</option>
+                            <option value="temp_desc">Suhu Tertinggi</option>
+                            <option value="temp_asc">Suhu Terendah</option>
+                            <option value="hum_desc">Kelembaban Tertinggi</option>
+                        </select>
+                        <select id="weatherPageSize" class="ctrl-select">
+                            <option value="10" selected>10 / halaman</option>
+                            <option value="20">20 / halaman</option>
+                            <option value="50">50 / halaman</option>
+                        </select>
+                    </div>
+
+                    <!-- Compact 24h Interactive Bar Telemetry -->
+                    <div class="mini-chart-box">
+                        <div class="mini-chart-head">
+                            <span>Distribusi Suhu 24 Jam Pertama &mdash; Surabaya</span>
+                            <span id="tempSpreadText">Rentang: -- &deg;C</span>
+                        </div>
+                        <div id="tempChart" class="chart-bars"></div>
+                    </div>
+
+                    <div class="table-shell">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Waktu (WIB)</th>
+                                    <th>Suhu (&deg;C)</th>
+                                    <th>Kategori</th>
+                                    <th>Kelembaban (%)</th>
+                                    <th>Angin (km/h)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="weatherTableBody">
+                                <tr><td colspan="6" class="empty-row">Memuat data cuaca...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="pager">
+                        <span id="weatherPageInfo">Menampilkan 0 data</span>
+                        <div class="pager-btns">
+                            <button class="pg-btn" id="weatherPrev" onclick="changeWeatherPage(-1)">Prev</button>
+                            <span class="pg-num" id="weatherPageNum">1 / 1</span>
+                            <button class="pg-btn" id="weatherNext" onclick="changeWeatherPage(1)">Next</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PANEL B: APACHE LOG EXPLORER -->
+                <div id="paneLog" class="tab-pane">
+                    <div class="filter-bar">
+                        <input type="text" id="logSearch" class="ctrl-field" placeholder="Cari IP client, endpoint, atau status...">
+                        <select id="logStatusFilter" class="ctrl-select">
+                            <option value="all">Semua Status</option>
+                            <option value="200">200 OK</option>
+                            <option value="3xx">3xx Redirect</option>
+                            <option value="4xx">4xx Client Error</option>
+                            <option value="5xx">5xx Server Error</option>
+                            <option value="err">Semua Error (4xx &amp; 5xx)</option>
+                        </select>
+                        <select id="logMethodFilter" class="ctrl-select">
+                            <option value="all">Semua Method</option>
+                            <option value="GET">GET</option>
+                            <option value="POST">POST</option>
+                            <option value="HEAD">HEAD</option>
+                        </select>
+                        <select id="logSort" class="ctrl-select">
+                            <option value="newest" selected>Terbaru di Atas</option>
+                            <option value="oldest">Terlama di Atas</option>
+                        </select>
+                        <select id="logPageSize" class="ctrl-select">
+                            <option value="10" selected>10 terbaru</option>
+                            <option value="20">20 / halaman</option>
+                            <option value="50">50 / halaman</option>
+                        </select>
+                    </div>
+
+                    <div class="table-shell">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>IP Client</th>
+                                    <th>Method</th>
+                                    <th>Endpoint</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="accessTableBody">
+                                <tr><td colspan="5" class="empty-row">Memuat log akses Apache...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="pager">
+                        <span id="logPageInfo">Menampilkan 0 data</span>
+                        <div class="pager-btns">
+                            <button class="pg-btn" id="logPrev" onclick="changeLogPage(-1)">Prev</button>
+                            <span class="pg-num" id="logPageNum">1 / 1</span>
+                            <button class="pg-btn" id="logNext" onclick="changeLogPage(1)">Next</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SCROLL SECTION: CLEAN 5-STAGE PIPELINE RAIL (MATCHES TOP REFERENCE DNA) -->
+            <section id="workflow" class="surface-panel pipeline-panel">
+                <div class="pipeline-head">
+                    <h2 class="pipeline-title">Pipeline <span class="title-magenta">Flow</span></h2>
+                    <span class="pipeline-meta">Debian 13 &middot; Cron Sync &middot; Git Hook Auto-Deploy</span>
+                </div>
+
+                <div class="pipeline-rail">
+                    <div class="pipeline-line" aria-hidden="true"></div>
+
+                    <article class="p-node">
+                        <span class="p-orb orb-1">01</span>
+                        <h3>Ingestion</h3>
+                        <p>DNS &middot; Open-Meteo &middot; Apache Log</p>
+                        <div class="p-role"><i class="d-pink"></i>Data Engineer</div>
+                    </article>
+
+                    <article class="p-node">
+                        <span class="p-orb orb-2">02</span>
+                        <h3>Cleaning</h3>
+                        <p>CSV Bersih &middot; Statistik &middot; Arsip</p>
+                        <div class="p-role"><i class="d-pink"></i>Data Engineer</div>
+                    </article>
+
+                    <article class="p-node">
+                        <span class="p-orb orb-3">03</span>
+                        <h3>Automation</h3>
+                        <p>Cron &middot; Resource &middot; Backup SHA-256</p>
+                        <div class="p-role"><i class="d-mint"></i>SysAdmin</div>
+                    </article>
+
+                    <article class="p-node">
+                        <span class="p-orb orb-4">04</span>
+                        <h3>Data Serving</h3>
+                        <p>Apache2 VHost &middot; Portal Interaktif</p>
+                        <div class="p-role"><i class="d-cyan"></i>SysAdmin &middot; DevOps</div>
+                    </article>
+
+                    <article class="p-node">
+                        <span class="p-orb orb-5">05</span>
+                        <h3>Auto-Deploy</h3>
+                        <p>GitHub &middot; Branching &middot; Git Hooks</p>
+                        <div class="p-role"><i class="d-gold"></i>DevOps</div>
+                    </article>
+                </div>
+            </section>
+
+            <footer class="foot-note">
+                <span>WSOJ Mini Project &middot; Politeknik Elektronika Negeri Surabaya 2026</span>
+                <span>Self-Hosted on Debian 13 &middot; Apache HTTP Server</span>
+            </footer>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

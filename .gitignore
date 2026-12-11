@@ -1,9 +1,12 @@
-cat > .gitignore << 'EOF'
 data/raw/
 data/clean/*.gz
+data/archive/
+backups/
+*.tar.gz
+*.sha256
 logs/
 *.log
 *.key
 id_rsa*
-EOF
-
+__pycache__/
+*.pyc
